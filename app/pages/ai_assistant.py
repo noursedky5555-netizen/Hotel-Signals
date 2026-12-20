@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+from app.live_voice import render_live_voice
+
 
 def render(data, cached_model_reports, build_ai_context, ask_gemini, render_ai_chat):
     st.title("Hotel Signals AI Assistant")
@@ -9,6 +11,10 @@ def render(data, cached_model_reports, build_ai_context, ask_gemini, render_ai_c
     with st.spinner("Preparing the current dashboard context..."):
         classification, regression = cached_model_reports(data, comparison_version=5)
     ai_context = build_ai_context(data, classification, regression)
+
+    st.subheader("Talk to Hotel Signals")
+    st.caption("Start a live conversation and speak naturally. Gemini can be interrupted while it responds.")
+    render_live_voice(ai_context)
 
     summary_left, summary_right = st.columns([1, 1.6])
     with summary_left:

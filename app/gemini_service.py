@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import streamlit as st
@@ -68,3 +69,34 @@ def ask_gemini(question: str, context: dict[str, Any]) -> str:
         except Exception:
             continue
     return UNAVAILABLE_MESSAGE
+
+
+def create_live_token() -> tuple[str | None, str | None]:
+    """Create a short-lived token and return a user-safe error when it fails."""
+    if genai is None:
+        return None, "The google-genai package is not installed."
+
+    api_key = _api_key()
+    if not api_key:
+        return None, "GEMINI_API_KEY is not configured in Streamlit secrets."
+
+    try:
+        client = genai.Client(api_key=api_key)
+        now = datetime.now(timezone.utc)
+        token = client.auth_tokens.create(
+            config={
+                "uses": 1,
+                "expire_time": now + timedelta(minutes=30),
+                "new_session_expire_time": now + timedelta(minutes=1),
+                "live_connect_constraints": {
+                    "model": "gemini-2.5-flash-native-audio-preview-12-2025",
+                    "config": {"response_modalities": ["AUDIO"]},
+                },
+            }
+        )
+        token_name = getattr(token, "name", None)
+        if not token_name:
+            return None, "Gemini returned an empty Live session token."
+        return token_name, None
+    except Exception as error:
+        return None, f"Gemini Live token creation failed: {error}"

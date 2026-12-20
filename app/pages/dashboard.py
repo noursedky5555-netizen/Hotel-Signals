@@ -132,15 +132,21 @@ def render(data, cached_model_reports, build_ai_context, ask_gemini):
     st.pyplot(booking_map(data), width="stretch")
 
     with st.expander("Model notes", expanded=True):
-        classification, regression = cached_model_reports(data, comparison_version=5)
-        st.caption("The first run trains the models on the full cleaned dataset; later reruns reuse cached results until the dataset changes.")
-        model_left, model_right = st.columns(2)
-        with model_left:
-            st.markdown("**Cancellation classification**  \nRandom forest with missing-value imputation and categorical encoding.")
-            st.dataframe(classification.style.format({"Accuracy": "{:.1%}", "F1 score": "{:.1%}"}), hide_index=True, width="stretch")
-        with model_right:
-            st.markdown("**Rate estimation**  \nRandom forest regression for average daily rate with the same safeguards.")
-            st.dataframe(regression.style.format({"MAE": "${:.2f}", "RMSE": "${:.2f}", "R2": "{:.1%}"}), hide_index=True, width="stretch")
+        st.caption("Model comparisons train on the full cleaned dataset and can take several minutes.")
+        if st.button("Run model comparisons", key="run_dashboard_model_comparisons"):
+            st.session_state["show_dashboard_model_reports"] = True
+        if st.session_state.get("show_dashboard_model_reports"):
+            with st.spinner("Training the model comparisons..."):
+                classification, regression = cached_model_reports(data, comparison_version=5)
+            model_left, model_right = st.columns(2)
+            with model_left:
+                st.markdown("**Cancellation classification**  \nRandom forest with missing-value imputation and categorical encoding.")
+                st.dataframe(classification.style.format({"Accuracy": "{:.1%}", "F1 score": "{:.1%}"}), hide_index=True, width="stretch")
+            with model_right:
+                st.markdown("**Rate estimation**  \nRandom forest regression for average daily rate with the same safeguards.")
+                st.dataframe(regression.style.format({"MAE": "${:.2f}", "RMSE": "${:.2f}", "R2": "{:.1%}"}), hide_index=True, width="stretch")
+        else:
+            st.info("Run the model comparisons when you need their detailed metrics.")
 
     st.subheader("Behavior groups")
     cluster_count = st.slider("Number of groups", min_value=2, max_value=6, value=4, label_visibility="collapsed")

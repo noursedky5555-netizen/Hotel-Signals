@@ -213,6 +213,6 @@ elif page == "EDA Insights":
 elif page == "Model Performance":
     model_performance.render(data, cached_model_reports, build_ai_context, ask_gemini)
 elif page == "AI Assistant":
-    ai_assistant.render(data, cached_model_reports, build_ai_context, ask_gemini, render_ai_chat)
+    ai_assistant.render(data, build_ai_context, ask_gemini, render_ai_chat)
 else:
     about.render()

@@ -5,12 +5,10 @@ import streamlit as st
 from app.live_voice import render_live_voice
 
 
-def render(data, cached_model_reports, build_ai_context, ask_gemini, render_ai_chat):
+def render(data, build_ai_context, ask_gemini, render_ai_chat):
     st.title("Hotel Signals AI Assistant")
     st.markdown("Ask questions about the actual booking data, EDA findings, predictions, and model performance.")
-    with st.spinner("Preparing the current dashboard context..."):
-        classification, regression = cached_model_reports(data, comparison_version=5)
-    ai_context = build_ai_context(data, classification, regression)
+    ai_context = build_ai_context(data)
 
     st.subheader("Talk to Hotel Signals")
     st.caption("Start a live conversation and speak naturally. Gemini can be interrupted while it responds.")
@@ -21,7 +19,7 @@ def render(data, cached_model_reports, build_ai_context, ask_gemini, render_ai_c
         if st.button("Generate AI Summary", key="generate_ai_summary"):
             with st.spinner("Writing the management summary..."):
                 summary = ask_gemini(
-                    "Generate a concise management summary with: 1. overall situation, 2. main cancellation patterns, 3. customer behavior, 4. pricing observations, 5. important ML findings, and 6. recommended actions. Use only the supplied dashboard context.",
+                    "Generate a concise management summary with: 1. overall situation, 2. main cancellation patterns, 3. customer behavior, 4. pricing observations, 5. important ML findings, and 6. recommended actions. Use only the supplied dashboard context. Do not invent model metrics or a best model; if model results are not supplied, direct the user to the Model Performance page.",
                     ai_context,
                 )
             st.session_state["ai_summary"] = summary

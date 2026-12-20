@@ -9,7 +9,13 @@ from app.models import cluster_data
 def render(data, cached_model_reports, build_ai_context, ask_gemini):
     st.title("Model Performance")
     st.markdown("Model quality checks and fit summary for the predictive sections of the app.")
-    st.caption("Metrics use the full cleaned dataset and the configured preprocessing and model settings.")
+    st.caption("Metrics use the full cleaned dataset and the configured preprocessing and model settings. Training can take several minutes.")
+    if st.button("Run model evaluations", key="run_model_evaluations"):
+        st.session_state["model_evaluations_ready"] = True
+    if not st.session_state.get("model_evaluations_ready"):
+        st.info("Run the evaluations to calculate classification, regression, and clustering results.")
+        return
+
     with st.spinner("Calculating model performance..."):
         classification, regression = cached_model_reports(data, comparison_version=5)
         clustered_data, _ = cluster_data(data, clusters=6)
